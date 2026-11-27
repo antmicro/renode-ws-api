@@ -506,6 +506,13 @@ export class RenodeProxySession extends EventTarget {
       this.eventHandlers[event] = [];
     }
     this.eventHandlers[event].push(callback);
+    return this.sendSessionRequestTyped(
+      {
+        action: 'event-subscribe',
+        payload: { eventName: event },
+      },
+      s.EmptyExecResponse,
+    );
   }
 
   public unregisterEventCallback(
