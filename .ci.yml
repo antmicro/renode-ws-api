@@ -1,0 +1,21 @@
+stages:
+  - build
+
+build:
+  stage: build
+  image: node:26-trixie
+  only:
+    variables:
+      - $CI_COMMIT_REF_NAME == "main"
+      - $CI_PIPELINE_SOURCE == "merge_request"
+  before_get_sources:
+    - npm install -g pnpm
+  script:
+    - mkdir artifacts
+    - pnpm check
+    - pnpm compile
+    - pnpm pack --pack-destination ./artifacts
+  artifacts:
+    paths:
+      - artifacts
+    expire_in: 4 days
