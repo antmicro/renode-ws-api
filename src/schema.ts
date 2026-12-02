@@ -47,7 +47,7 @@ export const GetButtonsResponse = resp({
 export const GetLedsResponse = resp({
   data: z.string().array(),
 });
-export const InterestingPeripheralTypeSchema = z.literal([
+export const InterestingPeripheralTypeSchema = z.enum([
   'sensor',
   'uart',
   'spi',
@@ -74,11 +74,35 @@ export const GetMachinesResponse = resp({
 });
 export type GetMachinesResponse = z.infer<typeof GetMachinesResponse>;
 
+export const SensorType = z.enum([
+  'temperature',
+  'acceleration',
+  'angular-rate',
+  'voltage',
+  'ecg',
+  'humidity',
+  'pressure',
+  'magnetic-flux-density',
+  'illuminance',
+]);
+export type SensorType = z.infer<typeof SensorType>;
+
+export const SensorValueRepresentation = z.enum(['raw', 'percent', 'discrete']);
+export type SensorValueRepresentation = z.infer<
+  typeof SensorValueRepresentation
+>;
+
+export const MeasurandsInfo = z.partialRecord(
+  SensorType,
+  SensorValueRepresentation.array(),
+);
+export type MeasurandsInfo = z.infer<typeof MeasurandsInfo>;
+
 export const GetSensorsResponse = resp({
   data: z
     .object({
       name: z.string(),
-      measurands: z.record(z.string(), z.string().array()),
+      measurands: MeasurandsInfo,
     })
     .array(),
 });
@@ -90,7 +114,7 @@ export const GetSensorResponse = resp({
 export type GetSensorResponse = z.infer<typeof GetSensorResponse>;
 
 export const GetSensorSourceResponseBody = z.object({
-  type: z.literal(['raw', 'percent', 'discrete']),
+  type: SensorValueRepresentation,
   value: z.unknown(),
 });
 

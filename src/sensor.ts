@@ -4,44 +4,21 @@
 
 import { z } from 'zod';
 import { Peripheral } from './peripheral';
-
-export enum SensorType {
-  Temperature = 'temperature',
-  Acceleration = 'acceleration',
-  AngularRate = 'angular-rate',
-  Voltage = 'voltage',
-  ECG = 'ecg',
-  Humidity = 'humidity',
-  Pressure = 'pressure',
-  MagneticFluxDensity = 'magnetic-flux-density',
-  Illuminance = 'illuminance',
-}
-
-export enum SensorValueRepresentation {
-  Raw = 'raw',
-  Percent = 'percent',
-  Discrete = 'discrete',
-}
-
-export function SensorTypeFromString(value: string): SensorType | undefined {
-  return (Object.values(SensorType) as string[]).includes(value)
-    ? (value as SensorType)
-    : undefined;
-}
+import { type SensorType, type SensorValueRepresentation } from './schema';
 
 function sensorConstructorForType(
   type: SensorType,
 ): (sample: unknown, pretty: boolean) => SensorValue {
   const mapping = {
-    [SensorType.Temperature]: TemperatureValue,
-    [SensorType.Acceleration]: AccelerationValue,
-    [SensorType.AngularRate]: AngularRateValue,
-    [SensorType.Voltage]: VoltageValue,
-    [SensorType.ECG]: ECGValue,
-    [SensorType.Humidity]: HumidityValue,
-    [SensorType.Pressure]: PressureValue,
-    [SensorType.MagneticFluxDensity]: MagneticFluxDensityValue,
-    [SensorType.Illuminance]: IlluminanceValue,
+    temperature: TemperatureValue,
+    acceleration: AccelerationValue,
+    'angular-rate': AngularRateValue,
+    voltage: VoltageValue,
+    ecg: ECGValue,
+    humidity: HumidityValue,
+    pressure: PressureValue,
+    'magnetic-flux-density': MagneticFluxDensityValue,
+    illuminance: IlluminanceValue,
   };
 
   const ctor = mapping[type];
@@ -58,7 +35,7 @@ export function GetSensorValue(
 
 export function GetSensorSourceValue(
   measurand: SensorType,
-  type: 'raw' | 'percent' | 'discrete',
+  type: SensorValueRepresentation,
   value: unknown,
   pretty: boolean = false,
 ): SensorValue {

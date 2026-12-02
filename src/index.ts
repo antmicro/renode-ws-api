@@ -35,13 +35,12 @@ import {
   GetSensorValue,
   GetSensorSourceValue,
   Sensor,
-  SensorType,
-  SensorTypeFromString,
   SensorValue,
 } from './sensor';
 import { tryConnectWs } from './utils';
 import { isServerCompatible, version } from './version';
 import { DisplayDecoder, VideoConfig, VideoMessage } from './video';
+import { SensorType, SensorValueRepresentation } from './schema';
 
 export {
   DisplayDecoder,
@@ -53,8 +52,8 @@ export {
   GetSensorSourceValue,
   Sensor,
   SensorType,
-  SensorTypeFromString,
   SensorValue,
+  SensorValueRepresentation,
   type SpiOpenedCallback,
   type UICommandArgs,
   type UICommandCallback,
@@ -235,24 +234,14 @@ export class RenodeProxySession extends EventTarget {
       s.GetSensorsResponse,
     );
     return result.map(
-      entry =>
-        new Sensor(
-          machine,
-          entry.name,
-          Object.fromEntries(
-            Object.entries(entry.measurands).map(([key, value]) => [
-              SensorTypeFromString(key)!,
-              value,
-            ]),
-          ),
-        ),
+      ({ name, measurands }) => new Sensor(machine, name, measurands),
     );
   }
 
   public async getSensorSourceValue(
     sensor: Sensor,
     measurand: SensorType,
-    type: 'raw' | 'percent' | 'discrete',
+    type: SensorValueRepresentation,
   ): Promise<SensorValue> {
     const result = await this.sendSessionRequestTyped(
       {
@@ -272,7 +261,7 @@ export class RenodeProxySession extends EventTarget {
   public async setSensorSourceValue(
     sensor: Sensor,
     measurand: SensorType,
-    type: 'raw' | 'percent' | 'discrete',
+    type: SensorValueRepresentation,
     data: SensorValue,
   ): Promise<void> {
     await this.sendSessionRequestTyped(
@@ -293,7 +282,7 @@ export class RenodeProxySession extends EventTarget {
   public async setSensorSourceRelativeValue(
     sensor: Sensor,
     measurand: SensorType,
-    type: 'raw' | 'percent',
+    type: Extract<SensorValueRepresentation, 'raw' | 'percent'>,
     data: SensorValue,
   ): Promise<void> {
     await this.sendSessionRequestTyped(
