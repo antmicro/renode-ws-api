@@ -9,6 +9,7 @@
     "/dist"
   ],
   "scripts": {
+    "prepare": "npm run compile",
     "check": "tsc --noEmit && oxlint --deny-warnings src && prettier --check .",
     "fix": "oxlint --fix src && prettier --write .",
     "compile": "tsdown"
