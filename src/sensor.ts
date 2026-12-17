@@ -4,7 +4,18 @@
 
 import { z } from 'zod';
 import { Peripheral } from './peripheral';
-import { type SensorType, type SensorValueRepresentation } from './schema';
+import {
+  SensorType,
+  type MeasurandsInfoBody,
+  type MeasurandsInfo,
+  type SensorValueRepresentation,
+} from './schema';
+
+export interface MeasurandInfo {
+  readOnly: boolean;
+  boundValues?: { minimum: SensorValue; maximum: SensorValue };
+  namedValues?: Record<string, SensorValue>;
+}
 
 function sensorConstructorForType(
   type: SensorType,
@@ -23,6 +34,33 @@ function sensorConstructorForType(
 
   const ctor = mapping[type];
   return ctor.fromValueChecked.bind(ctor);
+}
+
+function transformMeasurandInfo(
+  measurand: SensorType,
+  info: MeasurandsInfoBody,
+): MeasurandInfo {
+  const constructor = sensorConstructorForType(measurand);
+  const returnObject: MeasurandInfo = {
+    readOnly: info.readOnly,
+  };
+
+  if (info.percent !== undefined) {
+    returnObject.boundValues = {
+      minimum: constructor(info.percent!.minimumValue, false),
+      maximum: constructor(info.percent!.maximumValue, false),
+    };
+  }
+
+  if (info.discrete !== undefined) {
+    returnObject.namedValues = Object.fromEntries(
+      Object.entries(info.discrete!.namedValues).map(([name, sample]) => {
+        return [name, constructor(sample, false)];
+      }),
+    );
+  }
+
+  return returnObject;
 }
 
 export function GetSensorValue(
@@ -50,14 +88,20 @@ export function GetSensorSourceValue(
 }
 
 export class Sensor extends Peripheral {
+  public readonly measurands: Partial<Record<SensorType, MeasurandInfo>>;
+
   public constructor(
     machine: string,
     name: string,
-    public readonly measurands: Partial<
-      Record<SensorType, SensorValueRepresentation[]>
-    >,
+    measurands: MeasurandsInfo,
   ) {
     super(machine, name);
+    this.measurands = Object.fromEntries(
+      Object.entries(measurands).map(([name, info]) => [
+        name,
+        transformMeasurandInfo(name as SensorType, info),
+      ]),
+    );
   }
 
   get types(): SensorType[] {

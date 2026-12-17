@@ -34,13 +34,18 @@ import * as s from './schema';
 import {
   GetSensorValue,
   GetSensorSourceValue,
+  MeasurandInfo,
   Sensor,
   SensorValue,
 } from './sensor';
 import { tryConnectWs } from './utils';
 import { isServerCompatible, version } from './version';
 import { DisplayDecoder, VideoConfig, VideoMessage } from './video';
-import { SensorType, SensorValueRepresentation } from './schema';
+import {
+  MeasurandsInfo,
+  SensorType,
+  SensorValueRepresentation,
+} from './schema';
 
 export {
   DisplayDecoder,
@@ -50,6 +55,8 @@ export {
   type EventCallback,
   GetSensorValue,
   GetSensorSourceValue,
+  type MeasurandInfo,
+  type MeasurandsInfo,
   Sensor,
   SensorType,
   SensorValue,

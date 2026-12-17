@@ -92,10 +92,23 @@ export type SensorValueRepresentation = z.infer<
   typeof SensorValueRepresentation
 >;
 
-export const MeasurandsInfo = z.partialRecord(
-  SensorType,
-  SensorValueRepresentation.array(),
-);
+export const MeasurandsInfoBody = z.object({
+  readOnly: z.boolean(),
+  percent: z
+    .object({
+      minimumValue: z.unknown(),
+      maximumValue: z.unknown(),
+    })
+    .optional(),
+  discrete: z
+    .object({
+      namedValues: z.record(z.string(), z.unknown()),
+    })
+    .optional(),
+});
+export type MeasurandsInfoBody = z.infer<typeof MeasurandsInfoBody>;
+
+export const MeasurandsInfo = z.partialRecord(SensorType, MeasurandsInfoBody);
 export type MeasurandsInfo = z.infer<typeof MeasurandsInfo>;
 
 export const GetSensorsResponse = resp({
